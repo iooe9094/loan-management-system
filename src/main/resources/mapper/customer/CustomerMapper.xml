@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.iooe9094.loan.customer.mapper.CustomerMapper">
+
+    <select id="countCustomers" resultType="int">
+        SELECT COUNT(*) FROM customer
+    </select>
+
+    <insert id="insertCustomer" parameterType="io.github.iooe9094.loan.customer.domain.Customer">
+        <selectKey keyProperty="customerId" resultType="long" order="BEFORE">
+            SELECT seq_customer.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO customer (
+            customer_id, customer_name, birth_date, phone, email, created_by
+        ) VALUES (
+            #{customerId}, #{customerName}, #{birthDate}, #{phone}, #{email}, #{createdBy}
+        )
+    </insert>
+
+    <select id="selectCustomerById" resultType="io.github.iooe9094.loan.customer.domain.Customer">
+        SELECT customer_id, customer_name, birth_date, phone, email, status,
+               created_at, created_by, updated_at, updated_by
+          FROM customer
+         WHERE customer_id = #{customerId}
+           AND status = 'ACTIVE'
+    </select>
+
+</mapper>

@@ -11,13 +11,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import io.github.iooe9094.loan.common.security.CurrentUser;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class BusinessDateService {
-
-    private static final String CURRENT_USER = "SYSTEM";   // Step 17에서 로그인 사용자로 교체
+public class BusinessDateService {  // Step 17에서 로그인 사용자로 교체
 
     private final BusinessDateMapper businessDateMapper;
 
@@ -42,7 +41,7 @@ public class BusinessDateService {
                             current, newDate));
         }
 
-        int updated = businessDateMapper.updateBusinessDate(current, newDate, CURRENT_USER);
+        int updated = businessDateMapper.updateBusinessDate(current, newDate, CurrentUser.loginId());
         if (updated == 0) {
             throw new BusinessException(ErrorCode.BUSINESS_DATE_CHANGED);
         }

@@ -4,6 +4,7 @@ import io.github.iooe9094.loan.batch.dto.BatchJobHistoryResponse;
 import io.github.iooe9094.loan.batch.dto.BatchRunResponse;
 import io.github.iooe9094.loan.batch.service.BatchJobHistoryService;
 import io.github.iooe9094.loan.batch.service.OverdueBatchService;
+import io.github.iooe9094.loan.common.security.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,16 +18,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/batch")
 @RequiredArgsConstructor
-public class BatchController {
-
-    private static final String CURRENT_USER = "SYSTEM";   // Step 17에서 로그인 사용자로 교체
+public class BatchController {   // Step 17에서 로그인 사용자로 교체
 
     private final OverdueBatchService overdueBatchService;
     private final BatchJobHistoryService batchJobHistoryService;
 
     @PostMapping("/overdue")
     public BatchRunResponse runOverdueBatch() {
-        return overdueBatchService.run(CURRENT_USER);
+        return overdueBatchService.run(CurrentUser.loginId());
     }
 
     @GetMapping("/histories")

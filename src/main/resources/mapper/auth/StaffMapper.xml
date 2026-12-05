@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.iooe9094.loan.auth.mapper.StaffMapper">
+
+    <select id="selectByLoginId"
+            resultType="io.github.iooe9094.loan.auth.domain.Staff">
+        SELECT staff_id,
+               login_id,
+               password_hash,
+               staff_name,
+               role,
+               status,
+               last_login_at,
+               created_at,
+               created_by
+          FROM staff
+         WHERE login_id = #{loginId}
+    </select>
+
+    <select id="countByLoginId" resultType="int">
+        SELECT COUNT(*)
+          FROM staff
+         WHERE login_id = #{loginId}
+    </select>
+
+    <insert id="insertStaff"
+            parameterType="io.github.iooe9094.loan.auth.domain.Staff">
+        <selectKey keyProperty="staffId" resultType="long" order="BEFORE">
+            SELECT seq_staff.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO staff (
+            staff_id, login_id, password_hash, staff_name, role, status, created_by
+        ) VALUES (
+            #{staffId}, #{loginId}, #{passwordHash}, #{staffName}, #{role}, #{status}, #{createdBy}
+        )
+    </insert>
+
+    <update id="updateLastLoginAt">
+        UPDATE staff
+           SET last_login_at = SYSTIMESTAMP
+         WHERE staff_id = #{staffId}
+    </update>
+
+</mapper>

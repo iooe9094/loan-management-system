@@ -23,13 +23,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import io.github.iooe9094.loan.batch.service.BusinessDateService;
+import io.github.iooe9094.loan.common.security.CurrentUser;
 
 @Service
 @RequiredArgsConstructor
 public class LoanAccountService {
-
-    // 로그인 기능(Step 17) 전까지 처리자를 임시로 고정
-    private static final String CURRENT_USER = "SYSTEM";
 
     private final LoanAccountMapper loanAccountMapper;
     private final RepaymentScheduleMapper scheduleMapper;
@@ -68,12 +66,12 @@ public class LoanAccountService {
         account.setTermMonths(application.getTermMonths());
         account.setExecutionDate(executionDate);
         account.setMaturityDate(items.getLast().dueDate());   // 만기일 = 마지막 회차 상환일
-        account.setCreatedBy(CURRENT_USER);
+        account.setCreatedBy(CurrentUser.loginId());
         loanAccountMapper.insertAccount(account);
 
         // 4. 상환 스케줄 일괄 저장
         List<RepaymentSchedule> schedules = items.stream()
-                .map(item -> RepaymentSchedule.of(account.getAccountId(), item, CURRENT_USER))
+                .map(item -> RepaymentSchedule.of(account.getAccountId(), item, CurrentUser.loginId()))
                 .toList();
         scheduleMapper.insertSchedules(schedules);
 

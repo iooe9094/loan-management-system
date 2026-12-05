@@ -2,6 +2,7 @@ package io.github.iooe9094.loan.product.service;
 
 import io.github.iooe9094.loan.common.exception.BusinessException;
 import io.github.iooe9094.loan.common.exception.ErrorCode;
+import io.github.iooe9094.loan.common.security.CurrentUser;
 import io.github.iooe9094.loan.product.domain.LoanProduct;
 import io.github.iooe9094.loan.product.domain.ProductStatus;
 import io.github.iooe9094.loan.product.dto.LoanProductCreateRequest;
@@ -38,7 +39,7 @@ public class LoanProductService {
         product.setMinTermMonths(request.getMinTermMonths());
         product.setMaxTermMonths(request.getMaxTermMonths());
         product.setRepaymentMethod(request.getRepaymentMethod());
-        product.setCreatedBy("SYSTEM");   // 로그인 기능 이후 사용자 ID로 변경
+        product.setCreatedBy(CurrentUser.loginId());   // 로그인 기능 이후 사용자 ID로 변경
         // status는 DB 기본값 'ACTIVE'(판매중)로 저장
 
         loanProductMapper.insertProduct(product);
@@ -70,7 +71,7 @@ public class LoanProductService {
                     "이미 " + newStatus.getDescription() + " 상태인 상품입니다.");
         }
 
-        loanProductMapper.updateStatus(productId, newStatus, "SYSTEM");
+        loanProductMapper.updateStatus(productId, newStatus, CurrentUser.loginId());
         return LoanProductResponse.from(findProduct(productId));
     }
 

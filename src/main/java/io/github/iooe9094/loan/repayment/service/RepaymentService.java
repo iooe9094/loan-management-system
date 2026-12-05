@@ -22,13 +22,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import io.github.iooe9094.loan.common.security.CurrentUser;
 
 @Service
 @RequiredArgsConstructor
 public class RepaymentService {
-
-    // 로그인 기능(Step 17) 전까지 처리자를 임시로 고정
-    private static final String CURRENT_USER = "SYSTEM";
 
     private final LoanAccountMapper loanAccountMapper;
     private final RepaymentScheduleMapper scheduleMapper;
@@ -68,7 +66,7 @@ public class RepaymentService {
 
         // 5. 회차 납입 처리 (회차에는 원리금만 기록, 연체이자는 거래에 기록)
         int updated = scheduleMapper.markPaid(
-                schedule.getScheduleId(), schedule.getTotalAmount(), today, CURRENT_USER);
+                schedule.getScheduleId(), schedule.getTotalAmount(), today, CurrentUser.loginId());
         if (updated != 1) {
             // 계좌를 잠갔기 때문에 정상이라면 발생하지 않음 → 데이터 이상으로 보고 롤백
             throw new IllegalStateException("회차 납입 처리 실패: scheduleId=" + schedule.getScheduleId());
@@ -86,7 +84,7 @@ public class RepaymentService {
                     "완제 시점 잔액 불일치: accountId=" + accountId + ", balance=" + newBalance);
         }
 
-        loanAccountMapper.updateBalanceAndStatus(accountId, newBalance, newStatus, CURRENT_USER);
+        loanAccountMapper.updateBalanceAndStatus(accountId, newBalance, newStatus, CurrentUser.loginId());
 
         // 7. 거래 기록 (거래금액 = 원금 + 이자 + 연체이자)
         RepaymentTransaction tx = new RepaymentTransaction();
@@ -99,7 +97,7 @@ public class RepaymentService {
         tx.setOverdueInterestAmount(due.overdueInterestAmount());
         tx.setBalanceAfter(newBalance);
         tx.setTransactionDate(today);
-        tx.setCreatedBy(CURRENT_USER);
+        tx.setCreatedBy(CurrentUser.loginId());
         tx.setInstallmentNo(schedule.getInstallmentNo());   // 응답용
         transactionMapper.insertTransaction(tx);
 

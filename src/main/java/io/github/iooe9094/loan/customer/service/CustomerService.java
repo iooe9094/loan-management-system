@@ -8,6 +8,7 @@ import io.github.iooe9094.loan.customer.dto.CustomerSearchCondition;
 import io.github.iooe9094.loan.customer.dto.CustomerUpdateRequest;
 import io.github.iooe9094.loan.customer.exception.CustomerNotFoundException;
 import io.github.iooe9094.loan.customer.mapper.CustomerMapper;
+import io.github.iooe9094.loan.common.security.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +29,7 @@ public class CustomerService {
         customer.setBirthDate(request.getBirthDate());
         customer.setPhone(request.getPhone().replace("-", ""));
         customer.setEmail(request.getEmail());
-        customer.setCreatedBy("SYSTEM");   // 로그인 기능 이후 사용자 ID로 변경
+        customer.setCreatedBy(CurrentUser.loginId());   // 로그인 기능 이후 사용자 ID로 변경
 
         customerMapper.insertCustomer(customer);
         return customer.getCustomerId();
@@ -73,7 +74,7 @@ public class CustomerService {
         customer.setCustomerName(request.getCustomerName());
         customer.setPhone(request.getPhone().replace("-", ""));
         customer.setEmail(request.getEmail());
-        customer.setUpdatedBy("SYSTEM");   // 로그인 기능 이후 사용자 ID로 변경
+        customer.setUpdatedBy(CurrentUser.loginId());   // 로그인 기능 이후 사용자 ID로 변경
 
         int updated = customerMapper.updateCustomer(customer);
         if (updated == 0) {
@@ -88,7 +89,7 @@ public class CustomerService {
     // 고객 해지 (논리 삭제)
     @Transactional
     public void close(Long customerId) {
-        int updated = customerMapper.closeCustomer(customerId, "SYSTEM");
+        int updated = customerMapper.closeCustomer(customerId, CurrentUser.loginId());
         if (updated == 0) {
             throw new CustomerNotFoundException(customerId);
         }

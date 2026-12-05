@@ -15,6 +15,7 @@ import io.github.iooe9094.loan.common.exception.ErrorCode;
 import io.github.iooe9094.loan.customer.service.CustomerService;
 import io.github.iooe9094.loan.product.domain.LoanProduct;
 import io.github.iooe9094.loan.product.service.LoanProductService;
+import io.github.iooe9094.loan.common.security.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,9 +26,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class LoanApplicationService {
-
-    // 로그인 기능(Step 17) 전까지 처리자를 임시로 고정
-    private static final String CURRENT_USER = "SYSTEM";
 
     private final LoanApplicationMapper loanApplicationMapper;
     private final LoanApplicationHistoryMapper historyMapper;
@@ -66,12 +64,12 @@ public class LoanApplicationService {
         application.setRepaymentMethod(product.getRepaymentMethod());
         application.setAnnualIncome(request.getAnnualIncome());
         application.setLoanPurpose(request.getLoanPurpose());
-        application.setCreatedBy(CURRENT_USER);
+        application.setCreatedBy(CurrentUser.loginId());
         loanApplicationMapper.insertApplication(application);
 
         // 6. 접수 이력 저장 (Step 12 추가)
         historyMapper.insertHistory(LoanApplicationHistory.of(
-                application.getApplicationId(), null, ApplicationStatus.RECEIVED, "신규 접수", CURRENT_USER));
+                application.getApplicationId(), null, ApplicationStatus.RECEIVED, "신규 접수", CurrentUser.loginId()));
 
         return application.getApplicationId();
     }
@@ -189,14 +187,14 @@ public class LoanApplicationService {
 
         // 2. 상태 변경 - 조회한 뒤 다른 사용자가 먼저 바꿨다면 0건
         int updated = loanApplicationMapper.updateStatus(
-                applicationId, current, newStatus, approvedAmount, CURRENT_USER);
+                applicationId, current, newStatus, approvedAmount, CurrentUser.loginId());
         if (updated == 0) {
             throw new BusinessException(ErrorCode.APPLICATION_STATUS_CHANGED);
         }
 
         // 3. 이력 저장
         historyMapper.insertHistory(LoanApplicationHistory.of(
-                applicationId, current, newStatus, reason, CURRENT_USER));
+                applicationId, current, newStatus, reason, CurrentUser.loginId()));
 
         return LoanApplicationResponse.from(findApplication(applicationId));
     }

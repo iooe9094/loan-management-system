@@ -1,0 +1,5 @@
+# 개발 환경 전용 (dev 프로필이 켜졌을 때만 적용)
+# 주의: SQL 파라미터가 로그에 출력됨 → 실제 고객 데이터가 있는 환경에서 사용 금지
+logging:
+  level:
+    io.github.iooe9094.loan: debug

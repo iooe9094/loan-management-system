@@ -5,7 +5,10 @@ import io.github.iooe9094.loan.customer.dto.CustomerCreateRequest;
 import io.github.iooe9094.loan.customer.dto.CustomerResponse;
 import io.github.iooe9094.loan.customer.dto.CustomerSearchCondition;
 import io.github.iooe9094.loan.customer.dto.CustomerUpdateRequest;
+import io.github.iooe9094.loan.customer.dto.ResidentNoSearchRequest;
 import io.github.iooe9094.loan.customer.service.CustomerService;
+import io.github.iooe9094.loan.privacy.dto.UnmaskRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -35,16 +38,30 @@ public class CustomerController {
         return customerService.getCustomers(condition);
     }
 
-    // 고객 단건 조회
+    // 고객 단건 조회 (마스킹)
     @GetMapping("/{customerId}")
     public CustomerResponse getCustomer(@PathVariable Long customerId) {
         return customerService.getCustomer(customerId);
+    }
+
+    // 개인정보 원문 조회: 사유 필수, 접속기록 저장
+    @PostMapping("/{customerId}/unmask")
+    public CustomerResponse unmask(@PathVariable Long customerId,
+                                   @Valid @RequestBody UnmaskRequest request,
+                                   HttpServletRequest httpRequest) {
+        return customerService.unmask(customerId, request.reason(), httpRequest.getRemoteAddr());
     }
 
     // 전체 고객 수
     @GetMapping("/count")
     public int count() {
         return customerService.count();
+    }
+
+    // 실명번호로 고객 찾기: 민감정보가 URL·접근 로그에 남지 않도록 POST 본문으로 받음
+    @PostMapping("/resident-no-search")
+    public CustomerResponse searchByResidentNo(@Valid @RequestBody ResidentNoSearchRequest request) {
+        return customerService.findByResidentNo(request.residentNo());
     }
 
     // ===== Step 9 추가 =====

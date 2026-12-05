@@ -49,7 +49,11 @@ public enum ErrorCode {
     // 인증
     LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다."),
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
-    ACCESS_DENIED(HttpStatus.FORBIDDEN, "접근 권한이 없습니다.");
+    ACCESS_DENIED(HttpStatus.FORBIDDEN, "접근 권한이 없습니다."),
+
+    // 개인정보
+    INVALID_RESIDENT_NO(HttpStatus.BAD_REQUEST, "주민등록번호가 올바르지 않습니다."),
+    DUPLICATE_RESIDENT_NO(HttpStatus.CONFLICT, "이미 등록된 실명번호입니다.");
 
     private final HttpStatus status;
     private final String message;

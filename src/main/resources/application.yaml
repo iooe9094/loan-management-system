@@ -23,7 +23,9 @@ mybatis:
 
 logging:
   level:
-    io.github.iooe9094.loan: debug
+    # 기본은 info: SQL 파라미터(개인정보 원문)를 로그에 남기지 않음
+    # 개발 환경에서 SQL을 보려면 dev 프로필 사용 (application-dev.yml)
+    io.github.iooe9094.loan: info
 
 batch:
   overdue:
@@ -35,3 +37,5 @@ app:
     login-id: admin
     name: 관리자
     password: ${ADMIN_PASSWORD:}   # 환경 변수. 없으면 관리자 계정을 만들지 않음
+  crypto:
+    master-key: ${PII_MASTER_KEY:} # 개인정보 암호화 마스터 키 (Base64, 32바이트). 없으면 서버 시작 실패

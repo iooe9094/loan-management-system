@@ -4,27 +4,37 @@
 
 <mapper namespace="io.github.iooe9094.loan.customer.mapper.CustomerMapper">
 
+    <!-- 단건 조회용 컬럼 (검색 해시는 조회할 필요 없음) -->
+    <sql id="customerDetailColumns">
+        customer_id, customer_name, birth_date, phone, email, status,
+        resident_no_enc, resident_no_masked,
+        created_at, created_by, updated_at, updated_by
+    </sql>
+
     <!-- 전체 고객 수 -->
     <select id="countCustomers" resultType="int">
         SELECT COUNT(*) FROM customer
     </select>
 
-    <!-- 고객 등록 -->
+    <!-- 고객 등록 (실명번호는 암호문·해시·마스킹 값만 저장) -->
     <insert id="insertCustomer" parameterType="io.github.iooe9094.loan.customer.domain.Customer">
         <selectKey keyProperty="customerId" resultType="long" order="BEFORE">
             SELECT seq_customer.NEXTVAL FROM DUAL
         </selectKey>
         INSERT INTO customer (
-            customer_id, customer_name, birth_date, phone, email, created_by
+            customer_id, customer_name, birth_date, phone, email,
+            resident_no_enc, resident_no_hash, resident_no_masked,
+            created_by
         ) VALUES (
-            #{customerId}, #{customerName}, #{birthDate}, #{phone}, #{email}, #{createdBy}
+            #{customerId}, #{customerName}, #{birthDate}, #{phone}, #{email},
+            #{residentNoEnc}, #{residentNoHash}, #{residentNoMasked},
+            #{createdBy}
         )
     </insert>
 
     <!-- 고객 단건 조회 -->
     <select id="selectCustomerById" resultType="io.github.iooe9094.loan.customer.domain.Customer">
-        SELECT customer_id, customer_name, birth_date, phone, email, status,
-               created_at, created_by, updated_at, updated_by
+        SELECT <include refid="customerDetailColumns"/>
           FROM customer
          WHERE customer_id = #{customerId}
            AND status = 'ACTIVE'
@@ -41,9 +51,10 @@
         </if>
     </sql>
 
-    <!-- 고객 목록 조회 (페이징) -->
+    <!-- 고객 목록 조회 (페이징). 목록에는 암호문을 가져오지 않음 -->
     <select id="selectCustomers" resultType="io.github.iooe9094.loan.customer.domain.Customer">
-        SELECT customer_id, customer_name, birth_date, phone, email, status, created_at, updated_at
+        SELECT customer_id, customer_name, birth_date, phone, email, status,
+               resident_no_masked, created_at, updated_at
           FROM customer
         <include refid="customerSearchWhere"/>
          ORDER BY customer_id DESC
@@ -59,7 +70,7 @@
 
     <!-- ===== Step 9 추가 ===== -->
 
-    <!-- 고객 정보 수정 -->
+    <!-- 고객 정보 수정 (실명번호는 수정 대상 아님) -->
     <update id="updateCustomer" parameterType="io.github.iooe9094.loan.customer.domain.Customer">
         UPDATE customer
            SET customer_name = #{customerName},
@@ -80,5 +91,22 @@
          WHERE customer_id = #{customerId}
            AND status      = 'ACTIVE'
     </update>
+
+    <!-- ===== Step 18 추가 ===== -->
+
+    <!-- 실명번호 중복 확인: 해지 고객까지 포함 (유니크 인덱스와 같은 범위) -->
+    <select id="countByResidentNoHash" resultType="int">
+        SELECT COUNT(*)
+          FROM customer
+         WHERE resident_no_hash = #{residentNoHash}
+    </select>
+
+    <!-- 실명번호로 고객 찾기: 해시가 같으면 같은 번호 -->
+    <select id="selectCustomerByResidentNoHash" resultType="io.github.iooe9094.loan.customer.domain.Customer">
+        SELECT <include refid="customerDetailColumns"/>
+          FROM customer
+         WHERE resident_no_hash = #{residentNoHash}
+           AND status = 'ACTIVE'
+    </select>
 
 </mapper>

@@ -26,4 +26,12 @@ public interface CustomerMapper {
 
     int closeCustomer(@Param("customerId") Long customerId,
                       @Param("updatedBy") String updatedBy);
+
+    // ===== Step 18 추가 =====
+
+    /** 실명번호 중복 확인 (해지 고객 포함) */
+    int countByResidentNoHash(@Param("residentNoHash") String residentNoHash);
+
+    /** 실명번호로 고객 찾기 (해시 일치 검색) */
+    Optional<Customer> selectCustomerByResidentNoHash(@Param("residentNoHash") String residentNoHash);
 }

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.iooe9094.loan.application.mapper.LoanApplicationHistoryMapper">
+
+    <!-- 이력 추가 -->
+    <insert id="insertHistory" parameterType="io.github.iooe9094.loan.application.domain.LoanApplicationHistory">
+        <selectKey keyProperty="historyId" resultType="long" order="BEFORE">
+            SELECT seq_loan_application_history.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO loan_application_history (
+            history_id, application_id, from_status, to_status, reason, changed_by
+        ) VALUES (
+            #{historyId}, #{applicationId}, #{fromStatus}, #{toStatus}, #{reason}, #{changedBy}
+        )
+    </insert>
+
+    <!-- 신청별 이력 조회 (오래된 순) -->
+    <select id="selectHistoriesByApplicationId"
+            resultType="io.github.iooe9094.loan.application.domain.LoanApplicationHistory">
+        SELECT history_id, application_id, from_status, to_status, reason, changed_at, changed_by
+          FROM loan_application_history
+         WHERE application_id = #{applicationId}
+         ORDER BY history_id
+    </select>
+
+</mapper>

@@ -7,7 +7,7 @@
     <!-- 조회 컬럼 (신청서 + 고객명 + 상품명) -->
     <sql id="applicationColumns">
         a.application_id, a.customer_id, a.product_id,
-        a.requested_amount, a.term_months, a.applied_rate, a.repayment_method,
+        a.requested_amount, a.approved_amount, a.term_months, a.applied_rate, a.repayment_method,
         a.annual_income, a.loan_purpose, a.status,
         a.created_at, a.created_by, a.updated_at, a.updated_by,
         c.customer_name,
@@ -80,5 +80,20 @@
            AND product_id  = #{productId}
            AND status IN ('RECEIVED', 'REVIEWING')
     </select>
+
+    <!-- ===== Step 12 추가 ===== -->
+
+    <!-- 상태 변경: 현재 상태가 예상한 상태일 때만 변경 (동시 변경 방지) -->
+    <update id="updateStatus">
+        UPDATE loan_application
+           SET status     = #{newStatus},
+               <if test="approvedAmount != null">
+               approved_amount = #{approvedAmount},
+               </if>
+               updated_at = SYSTIMESTAMP,
+               updated_by = #{updatedBy}
+         WHERE application_id = #{applicationId}
+           AND status         = #{expectedStatus}
+    </update>
 
 </mapper>

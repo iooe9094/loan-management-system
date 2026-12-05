@@ -16,6 +16,7 @@ public class LoanApplication {
     private Long customerId;
     private Long productId;
     private BigDecimal requestedAmount;       // 신청금액(원)
+    private BigDecimal approvedAmount;        // 승인금액(원) - 승인 전에는 null
     private Integer termMonths;               // 대출기간(개월)
     private BigDecimal appliedRate;           // 적용금리(%) - 신청 시점 스냅샷
     private RepaymentMethod repaymentMethod;  // 상환방식 - 신청 시점 스냅샷

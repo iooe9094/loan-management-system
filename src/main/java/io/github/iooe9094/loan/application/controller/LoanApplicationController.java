@@ -1,8 +1,6 @@
 package io.github.iooe9094.loan.application.controller;
 
-import io.github.iooe9094.loan.application.dto.LoanApplicationCreateRequest;
-import io.github.iooe9094.loan.application.dto.LoanApplicationResponse;
-import io.github.iooe9094.loan.application.dto.LoanApplicationSearchCondition;
+import io.github.iooe9094.loan.application.dto.*;
 import io.github.iooe9094.loan.application.service.LoanApplicationService;
 import io.github.iooe9094.loan.common.dto.PageResponse;
 import jakarta.validation.Valid;
@@ -11,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/applications")
@@ -18,6 +17,10 @@ import java.net.URI;
 public class LoanApplicationController {
 
     private final LoanApplicationService loanApplicationService;
+
+    // =========================================================
+    // 접수 · 조회
+    // =========================================================
 
     // 대출 신청 접수
     @PostMapping
@@ -39,5 +42,44 @@ public class LoanApplicationController {
     @GetMapping("/{applicationId}")
     public LoanApplicationResponse getApplication(@PathVariable Long applicationId) {
         return loanApplicationService.getApplication(applicationId);
+    }
+
+    // 상태 변경 이력 조회
+    @GetMapping("/{applicationId}/histories")
+    public List<LoanApplicationHistoryResponse> getHistories(@PathVariable Long applicationId) {
+        return loanApplicationService.getHistories(applicationId);
+    }
+
+    // =========================================================
+    // 심사 (Step 12)
+    // =========================================================
+
+    // 심사 시작: 접수 → 심사중 (의견은 선택이라 본문 없이 호출해도 됨)
+    @PostMapping("/{applicationId}/review")
+    public LoanApplicationResponse startReview(@PathVariable Long applicationId,
+                                               @Valid @RequestBody(required = false) ReviewStartRequest request) {
+        String comment = (request == null) ? null : request.comment();
+        return loanApplicationService.startReview(applicationId, comment);
+    }
+
+    // 승인: 심사중 → 승인
+    @PostMapping("/{applicationId}/approve")
+    public LoanApplicationResponse approve(@PathVariable Long applicationId,
+                                           @Valid @RequestBody ApproveRequest request) {
+        return loanApplicationService.approve(applicationId, request.approvedAmount(), request.comment());
+    }
+
+    // 거절: 심사중 → 거절
+    @PostMapping("/{applicationId}/reject")
+    public LoanApplicationResponse reject(@PathVariable Long applicationId,
+                                          @Valid @RequestBody ReasonRequest request) {
+        return loanApplicationService.reject(applicationId, request.reason());
+    }
+
+    // 취소: 접수·심사중 → 취소
+    @PostMapping("/{applicationId}/cancel")
+    public LoanApplicationResponse cancel(@PathVariable Long applicationId,
+                                          @Valid @RequestBody ReasonRequest request) {
+        return loanApplicationService.cancel(applicationId, request.reason());
     }
 }

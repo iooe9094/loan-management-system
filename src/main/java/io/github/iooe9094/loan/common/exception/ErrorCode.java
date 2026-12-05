@@ -21,7 +21,12 @@ public enum ErrorCode {
     APPLICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "대출 신청을 찾을 수 없습니다."),
     AMOUNT_OUT_OF_RANGE(HttpStatus.BAD_REQUEST, "신청 금액이 상품 한도를 벗어났습니다."),
     TERM_OUT_OF_RANGE(HttpStatus.BAD_REQUEST, "대출 기간이 상품 허용 범위를 벗어났습니다."),
-    DUPLICATE_APPLICATION(HttpStatus.CONFLICT, "같은 상품으로 진행 중인 신청이 있습니다.");
+    DUPLICATE_APPLICATION(HttpStatus.CONFLICT, "같은 상품으로 진행 중인 신청이 있습니다."),
+
+    // ===== 심사 =====
+    INVALID_STATUS_TRANSITION(HttpStatus.CONFLICT, "현재 상태에서는 요청한 처리를 할 수 없습니다."),
+    APPLICATION_STATUS_CHANGED(HttpStatus.CONFLICT, "다른 사용자가 먼저 처리했습니다. 최신 상태를 확인해 주세요."),
+    APPROVED_AMOUNT_EXCEEDED(HttpStatus.BAD_REQUEST, "승인금액은 신청금액을 초과할 수 없습니다.");
 
     private final HttpStatus status;
     private final String message;

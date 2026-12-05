@@ -14,7 +14,14 @@ public enum ErrorCode {
     // ===== 대출 상품 =====
     PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "대출 상품을 찾을 수 없습니다."),
     DUPLICATE_PRODUCT_CODE(HttpStatus.CONFLICT, "이미 사용 중인 상품코드입니다."),
-    PRODUCT_STATUS_UNCHANGED(HttpStatus.CONFLICT, "이미 해당 판매 상태입니다.");
+    PRODUCT_STATUS_UNCHANGED(HttpStatus.CONFLICT, "이미 해당 판매 상태입니다."),
+    PRODUCT_NOT_ON_SALE(HttpStatus.CONFLICT, "판매중인 상품이 아닙니다."),
+
+    // ===== 대출 신청 =====
+    APPLICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "대출 신청을 찾을 수 없습니다."),
+    AMOUNT_OUT_OF_RANGE(HttpStatus.BAD_REQUEST, "신청 금액이 상품 한도를 벗어났습니다."),
+    TERM_OUT_OF_RANGE(HttpStatus.BAD_REQUEST, "대출 기간이 상품 허용 범위를 벗어났습니다."),
+    DUPLICATE_APPLICATION(HttpStatus.CONFLICT, "같은 상품으로 진행 중인 신청이 있습니다.");
 
     private final HttpStatus status;
     private final String message;

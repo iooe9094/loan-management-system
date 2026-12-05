@@ -74,6 +74,17 @@ public class LoanProductService {
         return LoanProductResponse.from(findProduct(productId));
     }
 
+    // 신청 가능한 상품 조회 (판매중인 상품만) - 대출 신청에서 사용
+    @Transactional(readOnly = true)
+    public LoanProduct getProductForApplication(Long productId) {
+        LoanProduct product = findProduct(productId);
+        if (product.getStatus() != ProductStatus.ACTIVE) {
+            throw new BusinessException(ErrorCode.PRODUCT_NOT_ON_SALE,
+                    "판매중인 상품이 아닙니다. (" + product.getProductName() + ")");
+        }
+        return product;
+    }
+
     // ===== 내부 공통 =====
 
     private LoanProduct findProduct(Long productId) {

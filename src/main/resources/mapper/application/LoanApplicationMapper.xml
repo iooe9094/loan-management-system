@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.iooe9094.loan.application.mapper.LoanApplicationMapper">
+
+    <!-- 조회 컬럼 (신청서 + 고객명 + 상품명) -->
+    <sql id="applicationColumns">
+        a.application_id, a.customer_id, a.product_id,
+        a.requested_amount, a.term_months, a.applied_rate, a.repayment_method,
+        a.annual_income, a.loan_purpose, a.status,
+        a.created_at, a.created_by, a.updated_at, a.updated_by,
+        c.customer_name,
+        p.product_name
+    </sql>
+
+    <!-- 3개 테이블 JOIN -->
+    <sql id="applicationJoin">
+        FROM loan_application a
+        JOIN customer     c ON c.customer_id = a.customer_id
+        JOIN loan_product p ON p.product_id  = a.product_id
+    </sql>
+
+    <!-- 검색 조건 -->
+    <sql id="applicationSearchWhere">
+        <where>
+            <if test="customerId != null">
+                AND a.customer_id = #{customerId}
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 신청 등록 -->
+    <insert id="insertApplication" parameterType="io.github.iooe9094.loan.application.domain.LoanApplication">
+        <selectKey keyProperty="applicationId" resultType="long" order="BEFORE">
+            SELECT seq_loan_application.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO loan_application (
+            application_id, customer_id, product_id,
+            requested_amount, term_months, applied_rate, repayment_method,
+            annual_income, loan_purpose, created_by
+        ) VALUES (
+            #{applicationId}, #{customerId}, #{productId},
+            #{requestedAmount}, #{termMonths}, #{appliedRate}, #{repaymentMethod},
+            #{annualIncome}, #{loanPurpose}, #{createdBy}
+        )
+    </insert>
+
+    <!-- 신청 단건 조회 -->
+    <select id="selectApplicationById" resultType="io.github.iooe9094.loan.application.domain.LoanApplication">
+        SELECT <include refid="applicationColumns"/>
+        <include refid="applicationJoin"/>
+         WHERE a.application_id = #{applicationId}
+    </select>
+
+    <!-- 신청 목록 조회 (최신 접수순) -->
+    <select id="selectApplications" resultType="io.github.iooe9094.loan.application.domain.LoanApplication">
+        SELECT <include refid="applicationColumns"/>
+        <include refid="applicationJoin"/>
+        <include refid="applicationSearchWhere"/>
+         ORDER BY a.application_id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+    </select>
+
+    <!-- 검색 조건별 건수 -->
+    <select id="countApplications" resultType="long">
+        SELECT COUNT(*)
+          FROM loan_application a
+        <include refid="applicationSearchWhere"/>
+    </select>
+
+    <!-- 진행 중인 신청 건수 (접수·심사중) -->
+    <select id="countInProgress" resultType="int">
+        SELECT COUNT(*)
+          FROM loan_application
+         WHERE customer_id = #{customerId}
+           AND product_id  = #{productId}
+           AND status IN ('RECEIVED', 'REVIEWING')
+    </select>
+
+</mapper>

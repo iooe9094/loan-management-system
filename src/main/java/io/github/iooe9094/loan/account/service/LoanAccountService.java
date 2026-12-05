@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import io.github.iooe9094.loan.batch.service.BusinessDateService;
 
 @Service
 @RequiredArgsConstructor
@@ -33,6 +34,7 @@ public class LoanAccountService {
     private final LoanAccountMapper loanAccountMapper;
     private final RepaymentScheduleMapper scheduleMapper;
     private final LoanApplicationService loanApplicationService;
+    private final BusinessDateService businessDateService;
 
     // =========================================================
     // 대출 실행
@@ -44,7 +46,7 @@ public class LoanAccountService {
         LoanApplication application = loanApplicationService.getApprovedApplication(applicationId);
 
         // 2. 상환 스케줄 계산 - 실행 금액은 신청금액이 아니라 "승인금액"
-        LocalDate executionDate = LocalDate.now();
+        LocalDate executionDate = businessDateService.today();
         BigDecimal principal = application.getApprovedAmount();
 
         List<ScheduleItem> items = RepaymentCalculator.calculate(

@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.apache.ibatis.annotations.Param;
+import java.time.LocalDate;
 
 @Mapper
 public interface RepaymentScheduleMapper {
@@ -23,6 +25,10 @@ public interface RepaymentScheduleMapper {
 
     // 미납 회차 수
     int countUnpaid(Long accountId);
+
+    /** 기준일 현재 상환예정일이 지난 미납 회차 수 (= 연체 회차 수) */
+    int countPastDue(@Param("accountId") Long accountId,
+                     @Param("baseDate") LocalDate baseDate);
 
     // 회차 납입 처리
     int markPaid(@Param("scheduleId") Long scheduleId,

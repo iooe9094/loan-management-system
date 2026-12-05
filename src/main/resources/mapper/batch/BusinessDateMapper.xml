@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.iooe9094.loan.batch.mapper.BusinessDateMapper">
+
+    <select id="selectBusinessDate"
+            resultType="io.github.iooe9094.loan.batch.domain.BusinessDate">
+        SELECT business_date,
+               updated_at,
+               updated_by
+          FROM business_date
+         WHERE date_id = 1
+    </select>
+
+    <update id="updateBusinessDate">
+        UPDATE business_date
+           SET business_date = #{newDate},
+               updated_at    = SYSTIMESTAMP,
+               updated_by    = #{updatedBy}
+         WHERE date_id       = 1
+           AND business_date = #{expectedDate}
+    </update>
+
+</mapper>

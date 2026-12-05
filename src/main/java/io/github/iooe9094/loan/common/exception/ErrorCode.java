@@ -34,7 +34,14 @@ public enum ErrorCode {
 
     // ===== 상환 =====
     ACCOUNT_ALREADY_PAID_OFF(HttpStatus.CONFLICT, "이미 완제된 계좌입니다."),
-    REPAYMENT_AMOUNT_MISMATCH(HttpStatus.BAD_REQUEST, "입금액이 이번 회차 납입액과 일치하지 않습니다.");
+    REPAYMENT_AMOUNT_MISMATCH(HttpStatus.BAD_REQUEST, "입금액이 이번 회차 납입액과 일치하지 않습니다."),
+
+    // 영업일
+    INVALID_BUSINESS_DATE(HttpStatus.BAD_REQUEST, "영업일은 현재 영업일 이후 날짜로만 변경할 수 있습니다."),
+    BUSINESS_DATE_CHANGED(HttpStatus.CONFLICT, "영업일이 다른 요청으로 변경되었습니다. 다시 조회해 주세요."),
+
+    // 배치
+    BATCH_ALREADY_RUNNING(HttpStatus.CONFLICT, "같은 배치가 이미 실행 중입니다.");
 
     private final HttpStatus status;
     private final String message;

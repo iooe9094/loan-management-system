@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.github.iooe9094.loan.repayment.dto.RepaymentDueResponse;
 
 import java.util.List;
 
@@ -31,5 +32,10 @@ public class RepaymentController {
     @GetMapping
     public List<RepaymentTransactionResponse> getTransactions(@PathVariable Long accountId) {
         return repaymentService.getTransactions(accountId);
+    }
+
+    @GetMapping("/due")
+    public RepaymentDueResponse getDue(@PathVariable Long accountId) {
+        return repaymentService.getDue(accountId);
     }
 }

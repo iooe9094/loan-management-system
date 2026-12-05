@@ -68,4 +68,15 @@
            AND status IN ('SCHEDULED', 'OVERDUE')
     </update>
 
+    <!-- ===== Step 15 추가 ===== -->
+
+    <!-- 연체 회차 수: 상태값이 아니라 날짜로 판단 (배치 실행 전이어도 정확) -->
+    <select id="countPastDue" resultType="int">
+        SELECT COUNT(*)
+          FROM repayment_schedule
+         WHERE account_id = #{accountId}
+           AND status IN ('SCHEDULED', 'OVERDUE')
+           AND due_date &lt; #{baseDate}
+    </select>
+
 </mapper>

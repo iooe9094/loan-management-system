@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.iooe9094.loan.batch.mapper.BatchJobHistoryMapper">
+
+    <insert id="insertHistory"
+            parameterType="io.github.iooe9094.loan.batch.domain.BatchJobHistory">
+        <selectKey keyProperty="historyId" resultType="long" order="BEFORE">
+            SELECT seq_batch_job_history.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO batch_job_history (
+            history_id, job_name, base_date, status, executed_by
+        ) VALUES (
+            #{historyId}, #{jobName}, #{baseDate}, #{status}, #{executedBy}
+        )
+    </insert>
+
+    <update id="finishHistory">
+        UPDATE batch_job_history
+           SET status          = #{status},
+               processed_count = #{processedCount},
+               message         = #{message},
+               ended_at        = SYSTIMESTAMP
+         WHERE history_id = #{historyId}
+           AND status     = 'RUNNING'
+    </update>
+
+    <select id="countRunning" resultType="int">
+        SELECT COUNT(*)
+          FROM batch_job_history
+         WHERE job_name = #{jobName}
+           AND status   = 'RUNNING'
+    </select>
+
+    <select id="selectRecentHistories"
+            resultType="io.github.iooe9094.loan.batch.domain.BatchJobHistory">
+        SELECT history_id, job_name, base_date, status, processed_count,
+               message, started_at, ended_at, executed_by
+          FROM batch_job_history
+        <where>
+            <if test="jobName != null and jobName != ''">
+                job_name = #{jobName}
+            </if>
+        </where>
+         ORDER BY history_id DESC
+         FETCH FIRST #{limit} ROWS ONLY
+    </select>
+
+</mapper>

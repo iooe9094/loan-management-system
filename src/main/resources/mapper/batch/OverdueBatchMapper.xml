@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.iooe9094.loan.batch.mapper.OverdueBatchMapper">
+
+    <update id="markOverdueSchedules">
+        UPDATE repayment_schedule
+           SET status     = 'OVERDUE',
+               updated_at = SYSTIMESTAMP,
+               updated_by = #{updatedBy}
+         WHERE status   = 'SCHEDULED'
+           AND due_date &lt; #{baseDate}
+    </update>
+
+    <update id="markOverdueAccounts">
+        UPDATE loan_account a
+           SET a.status     = 'OVERDUE',
+               a.updated_at = SYSTIMESTAMP,
+               a.updated_by = #{updatedBy}
+         WHERE a.status = 'ACTIVE'
+           AND EXISTS (SELECT 1
+                         FROM repayment_schedule s
+                        WHERE s.account_id = a.account_id
+                          AND s.status     = 'OVERDUE')
+    </update>
+
+</mapper>

@@ -41,7 +41,10 @@ public enum ErrorCode {
     BUSINESS_DATE_CHANGED(HttpStatus.CONFLICT, "영업일이 다른 요청으로 변경되었습니다. 다시 조회해 주세요."),
 
     // 배치
-    BATCH_ALREADY_RUNNING(HttpStatus.CONFLICT, "같은 배치가 이미 실행 중입니다.");
+    BATCH_ALREADY_RUNNING(HttpStatus.CONFLICT, "같은 배치가 이미 실행 중입니다."),
+
+    // 통계
+    INVALID_PERIOD(HttpStatus.BAD_REQUEST, "조회 기간이 올바르지 않습니다.");
 
     private final HttpStatus status;
     private final String message;

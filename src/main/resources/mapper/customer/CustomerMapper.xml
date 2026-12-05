@@ -27,4 +27,30 @@
            AND status = 'ACTIVE'
     </select>
 
+    <!-- 검색 조건 (목록·건수 쿼리에서 공통 사용) -->
+    <sql id="customerSearchWhere">
+        WHERE status = 'ACTIVE'
+        <if test="name != null and name != ''">
+            AND customer_name LIKE '%' || #{name} || '%'
+        </if>
+        <if test="phone != null and phone != ''">
+            AND phone = #{phone}
+        </if>
+    </sql>
+
+    <!-- 목록 조회 (페이징) -->
+    <select id="selectCustomers" resultType="io.github.iooe9094.loan.customer.domain.Customer">
+        SELECT customer_id, customer_name, birth_date, phone, email, status, created_at
+          FROM customer
+        <include refid="customerSearchWhere"/>
+         ORDER BY customer_id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+    </select>
+
+    <!-- 전체 건수 -->
+    <select id="countCustomersByCondition" resultType="long">
+        SELECT COUNT(*)
+          FROM customer
+        <include refid="customerSearchWhere"/>
+    </select>
 </mapper>

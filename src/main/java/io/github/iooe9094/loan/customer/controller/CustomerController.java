@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.github.iooe9094.loan.common.dto.PageResponse;
+import io.github.iooe9094.loan.customer.dto.CustomerSearchCondition;
 
 import java.net.URI;
 
@@ -33,5 +35,10 @@ public class CustomerController {
     @GetMapping("/count")
     public int count() {
         return customerService.count();
+    }
+
+    @GetMapping
+    public PageResponse<CustomerResponse> getCustomers(@Valid @ModelAttribute CustomerSearchCondition condition) {
+        return customerService.getCustomers(condition);
     }
 }

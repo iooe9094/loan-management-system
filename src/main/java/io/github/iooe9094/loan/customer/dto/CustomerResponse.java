@@ -12,7 +12,8 @@ public record CustomerResponse(
         String phone,
         String email,
         String status,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        LocalDateTime updatedAt
 ) {
     public static CustomerResponse from(Customer customer) {
         return new CustomerResponse(
@@ -22,7 +23,8 @@ public record CustomerResponse(
                 customer.getPhone(),
                 customer.getEmail(),
                 customer.getStatus(),
-                customer.getCreatedAt()
+                customer.getCreatedAt(),
+                customer.getUpdatedAt()
         );
     }
 }

@@ -1,14 +1,15 @@
 package io.github.iooe9094.loan.customer.controller;
 
+import io.github.iooe9094.loan.common.dto.PageResponse;
 import io.github.iooe9094.loan.customer.dto.CustomerCreateRequest;
 import io.github.iooe9094.loan.customer.dto.CustomerResponse;
+import io.github.iooe9094.loan.customer.dto.CustomerSearchCondition;
+import io.github.iooe9094.loan.customer.dto.CustomerUpdateRequest;
 import io.github.iooe9094.loan.customer.service.CustomerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import io.github.iooe9094.loan.common.dto.PageResponse;
-import io.github.iooe9094.loan.customer.dto.CustomerSearchCondition;
 
 import java.net.URI;
 
@@ -19,6 +20,7 @@ public class CustomerController {
 
     private final CustomerService customerService;
 
+    // 고객 등록
     @PostMapping
     public ResponseEntity<Long> register(@Valid @RequestBody CustomerCreateRequest request) {
         Long customerId = customerService.register(request);
@@ -27,18 +29,37 @@ public class CustomerController {
                 .body(customerId);
     }
 
+    // 고객 목록 조회 (검색 + 페이징)
+    @GetMapping
+    public PageResponse<CustomerResponse> getCustomers(@Valid @ModelAttribute CustomerSearchCondition condition) {
+        return customerService.getCustomers(condition);
+    }
+
+    // 고객 단건 조회
     @GetMapping("/{customerId}")
     public CustomerResponse getCustomer(@PathVariable Long customerId) {
         return customerService.getCustomer(customerId);
     }
 
+    // 전체 고객 수
     @GetMapping("/count")
     public int count() {
         return customerService.count();
     }
 
-    @GetMapping
-    public PageResponse<CustomerResponse> getCustomers(@Valid @ModelAttribute CustomerSearchCondition condition) {
-        return customerService.getCustomers(condition);
+    // ===== Step 9 추가 =====
+
+    // 고객 정보 수정
+    @PutMapping("/{customerId}")
+    public CustomerResponse update(@PathVariable Long customerId,
+                                   @Valid @RequestBody CustomerUpdateRequest request) {
+        return customerService.update(customerId, request);
+    }
+
+    // 고객 해지 (논리 삭제)
+    @DeleteMapping("/{customerId}")
+    public ResponseEntity<Void> close(@PathVariable Long customerId) {
+        customerService.close(customerId);
+        return ResponseEntity.noContent().build();
     }
 }

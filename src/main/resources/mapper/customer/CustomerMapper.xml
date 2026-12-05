@@ -4,10 +4,12 @@
 
 <mapper namespace="io.github.iooe9094.loan.customer.mapper.CustomerMapper">
 
+    <!-- 전체 고객 수 -->
     <select id="countCustomers" resultType="int">
         SELECT COUNT(*) FROM customer
     </select>
 
+    <!-- 고객 등록 -->
     <insert id="insertCustomer" parameterType="io.github.iooe9094.loan.customer.domain.Customer">
         <selectKey keyProperty="customerId" resultType="long" order="BEFORE">
             SELECT seq_customer.NEXTVAL FROM DUAL
@@ -19,6 +21,7 @@
         )
     </insert>
 
+    <!-- 고객 단건 조회 -->
     <select id="selectCustomerById" resultType="io.github.iooe9094.loan.customer.domain.Customer">
         SELECT customer_id, customer_name, birth_date, phone, email, status,
                created_at, created_by, updated_at, updated_by
@@ -27,7 +30,7 @@
            AND status = 'ACTIVE'
     </select>
 
-    <!-- 검색 조건 (목록·건수 쿼리에서 공통 사용) -->
+    <!-- 검색 조건 (목록·건수 공통) -->
     <sql id="customerSearchWhere">
         WHERE status = 'ACTIVE'
         <if test="name != null and name != ''">
@@ -38,19 +41,44 @@
         </if>
     </sql>
 
-    <!-- 목록 조회 (페이징) -->
+    <!-- 고객 목록 조회 (페이징) -->
     <select id="selectCustomers" resultType="io.github.iooe9094.loan.customer.domain.Customer">
-        SELECT customer_id, customer_name, birth_date, phone, email, status, created_at
+        SELECT customer_id, customer_name, birth_date, phone, email, status, created_at, updated_at
           FROM customer
         <include refid="customerSearchWhere"/>
          ORDER BY customer_id DESC
         OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
     </select>
 
-    <!-- 전체 건수 -->
+    <!-- 검색 조건별 고객 수 -->
     <select id="countCustomersByCondition" resultType="long">
         SELECT COUNT(*)
           FROM customer
         <include refid="customerSearchWhere"/>
     </select>
+
+    <!-- ===== Step 9 추가 ===== -->
+
+    <!-- 고객 정보 수정 -->
+    <update id="updateCustomer" parameterType="io.github.iooe9094.loan.customer.domain.Customer">
+        UPDATE customer
+           SET customer_name = #{customerName},
+               phone         = #{phone},
+               email         = #{email},
+               updated_at    = SYSTIMESTAMP,
+               updated_by    = #{updatedBy}
+         WHERE customer_id   = #{customerId}
+           AND status        = 'ACTIVE'
+    </update>
+
+    <!-- 고객 해지 (논리 삭제) -->
+    <update id="closeCustomer">
+        UPDATE customer
+           SET status     = 'CLOSED',
+               updated_at = SYSTIMESTAMP,
+               updated_by = #{updatedBy}
+         WHERE customer_id = #{customerId}
+           AND status      = 'ACTIVE'
+    </update>
+
 </mapper>

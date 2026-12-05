@@ -40,7 +40,7 @@ public class PrivacyAccessLogService {
 
     @Transactional(readOnly = true)
     public List<PrivacyAccessLogResponse> getLogs(Long customerId, String accessedBy, int limit) {
-        int safeLimit = Math.min(Math.max(limit, 1), MAX_LIMIT);
+        int safeLimit = Math.clamp(limit, 1, MAX_LIMIT);
 
         return privacyAccessLogMapper.selectLogs(customerId, accessedBy, safeLimit).stream()
                 .map(PrivacyAccessLogResponse::from)

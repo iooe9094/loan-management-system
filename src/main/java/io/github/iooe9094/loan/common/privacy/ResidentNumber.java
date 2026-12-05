@@ -1,4 +1,5 @@
 package io.github.iooe9094.loan.common.privacy;
+import org.jspecify.annotations.NonNull;
 
 import io.github.iooe9094.loan.common.exception.BusinessException;
 import io.github.iooe9094.loan.common.exception.ErrorCode;
@@ -40,7 +41,7 @@ public record ResidentNumber(String digits) {
     }
 
     @Override
-    public String toString() {
+    public @NonNull String toString() {
         return "ResidentNumber[" + masked() + "]";
     }
 

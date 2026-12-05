@@ -1,4 +1,5 @@
 package io.github.iooe9094.loan.customer.dto;
+import org.jspecify.annotations.NonNull;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -11,7 +12,7 @@ public record ResidentNoSearchRequest(
 ) {
     /** 레코드 기본 toString()은 원문을 출력 → 로그 유출 방지 */
     @Override
-    public String toString() {
+    public @NonNull String toString() {
         return "ResidentNoSearchRequest[residentNo=****]";
     }
 }

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.iooe9094.loan.account.mapper.LoanAccountMapper">
+
+    <sql id="accountColumns">
+        la.account_id, la.account_no, la.application_id, la.customer_id, la.product_id,
+        la.principal_amount, la.outstanding_balance, la.interest_rate, la.repayment_method,
+        la.term_months, la.execution_date, la.maturity_date, la.status,
+        la.created_at, la.created_by, la.updated_at, la.updated_by,
+        c.customer_name,
+        p.product_name
+    </sql>
+
+    <sql id="accountJoin">
+        FROM loan_account la
+        JOIN customer     c ON c.customer_id = la.customer_id
+        JOIN loan_product p ON p.product_id  = la.product_id
+    </sql>
+
+    <sql id="accountSearchWhere">
+        <where>
+            <if test="customerId != null">
+                AND la.customer_id = #{customerId}
+            </if>
+            <if test="status != null">
+                AND la.status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 계좌 개설
+         계좌번호 = 'LN' + 실행일(YYYYMMDD) + 계좌ID 6자리  예) LN20261205000001 -->
+    <insert id="insertAccount" parameterType="io.github.iooe9094.loan.account.domain.LoanAccount">
+        <selectKey keyProperty="accountId" resultType="long" order="BEFORE">
+            SELECT seq_loan_account.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO loan_account (
+            account_id, account_no, application_id, customer_id, product_id,
+            principal_amount, outstanding_balance, interest_rate, repayment_method,
+            term_months, execution_date, maturity_date, created_by
+        ) VALUES (
+            #{accountId},
+            'LN' || TO_CHAR(#{executionDate}, 'YYYYMMDD') || LPAD(#{accountId}, 6, '0'),
+            #{applicationId}, #{customerId}, #{productId},
+            #{principalAmount}, #{outstandingBalance}, #{interestRate}, #{repaymentMethod},
+            #{termMonths}, #{executionDate}, #{maturityDate}, #{createdBy}
+        )
+    </insert>
+
+    <select id="selectAccountById" resultType="io.github.iooe9094.loan.account.domain.LoanAccount">
+        SELECT <include refid="accountColumns"/>
+        <include refid="accountJoin"/>
+         WHERE la.account_id = #{accountId}
+    </select>
+
+    <select id="selectAccounts" resultType="io.github.iooe9094.loan.account.domain.LoanAccount">
+        SELECT <include refid="accountColumns"/>
+        <include refid="accountJoin"/>
+        <include refid="accountSearchWhere"/>
+         ORDER BY la.account_id DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+    </select>
+
+    <select id="countAccounts" resultType="long">
+        SELECT COUNT(*)
+          FROM loan_account la
+        <include refid="accountSearchWhere"/>
+    </select>
+
+</mapper>

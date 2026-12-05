@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.iooe9094.loan.account.mapper.RepaymentScheduleMapper">
+
+    <!-- 스케줄 일괄 저장 (Oracle)
+         여러 행을 SELECT ... UNION ALL로 만들고, 바깥 SELECT에서 시퀀스를 붙인다 -->
+    <insert id="insertSchedules">
+        INSERT INTO repayment_schedule (
+            schedule_id, account_id, installment_no, due_date,
+            principal_amount, interest_amount, total_amount, remaining_balance, created_by
+        )
+        SELECT seq_repayment_schedule.NEXTVAL, t.*
+          FROM (
+            <foreach collection="schedules" item="s" separator="UNION ALL">
+                SELECT #{s.accountId}, #{s.installmentNo}, #{s.dueDate},
+                       #{s.principalAmount}, #{s.interestAmount}, #{s.totalAmount},
+                       #{s.remainingBalance}, #{s.createdBy}
+                  FROM DUAL
+            </foreach>
+          ) t
+    </insert>
+
+    <!-- 계좌별 스케줄 조회 -->
+    <select id="selectSchedulesByAccountId"
+            resultType="io.github.iooe9094.loan.account.domain.RepaymentSchedule">
+        SELECT schedule_id, account_id, installment_no, due_date,
+               principal_amount, interest_amount, total_amount, remaining_balance,
+               paid_amount, paid_date, status,
+               created_at, created_by, updated_at, updated_by
+          FROM repayment_schedule
+         WHERE account_id = #{accountId}
+         ORDER BY installment_no
+    </select>
+
+</mapper>

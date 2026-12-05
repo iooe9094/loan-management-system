@@ -26,7 +26,11 @@ public enum ErrorCode {
     // ===== 심사 =====
     INVALID_STATUS_TRANSITION(HttpStatus.CONFLICT, "현재 상태에서는 요청한 처리를 할 수 없습니다."),
     APPLICATION_STATUS_CHANGED(HttpStatus.CONFLICT, "다른 사용자가 먼저 처리했습니다. 최신 상태를 확인해 주세요."),
-    APPROVED_AMOUNT_EXCEEDED(HttpStatus.BAD_REQUEST, "승인금액은 신청금액을 초과할 수 없습니다.");
+    APPROVED_AMOUNT_EXCEEDED(HttpStatus.BAD_REQUEST, "승인금액은 신청금액을 초과할 수 없습니다."),
+
+    // ===== 대출 실행 · 계좌 =====
+    APPLICATION_NOT_APPROVED(HttpStatus.CONFLICT, "승인된 신청만 실행할 수 있습니다."),
+    ACCOUNT_NOT_FOUND(HttpStatus.NOT_FOUND, "대출 계좌를 찾을 수 없습니다.");
 
     private final HttpStatus status;
     private final String message;

@@ -116,6 +116,29 @@ public class LoanApplicationService {
     }
 
     // =========================================================
+    // 대출 실행 연계 (Step 13) - LoanAccountService에서 호출
+    // =========================================================
+
+    // 실행 가능한 신청서 조회: 승인 상태만
+    @Transactional(readOnly = true)
+    public LoanApplication getApprovedApplication(Long applicationId) {
+        LoanApplication application = findApplication(applicationId);
+        if (application.getStatus() != ApplicationStatus.APPROVED) {
+            throw new BusinessException(ErrorCode.APPLICATION_NOT_APPROVED,
+                    "승인된 신청만 실행할 수 있습니다. (현재 상태: "
+                            + application.getStatus().getDescription() + ")");
+        }
+        return application;
+    }
+
+    // 실행 완료 처리: 승인 → 실행완료 + 이력
+    @Transactional
+    public void markExecuted(Long applicationId, String accountNo) {
+        changeStatus(applicationId, ApplicationStatus.EXECUTED, null,
+                "대출 실행 (계좌번호: " + accountNo + ")");
+    }
+
+    // =========================================================
     // 조회
     // =========================================================
 

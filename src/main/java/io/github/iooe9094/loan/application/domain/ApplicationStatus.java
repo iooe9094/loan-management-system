@@ -11,7 +11,8 @@ public enum ApplicationStatus {
     REVIEWING("심사중"),
     APPROVED("승인"),
     REJECTED("거절"),
-    CANCELLED("취소");
+    CANCELLED("취소"),
+    EXECUTED("실행완료");
 
     private final String description;
 
@@ -23,15 +24,16 @@ public enum ApplicationStatus {
         return switch (this) {
             case RECEIVED  -> next == REVIEWING || next == CANCELLED;
             case REVIEWING -> next == APPROVED || next == REJECTED || next == CANCELLED;
-            case APPROVED, REJECTED, CANCELLED -> false;   // 종결 상태
+            case APPROVED  -> next == EXECUTED;                   // 승인 → 실행 (Step 13)
+            case REJECTED, CANCELLED, EXECUTED -> false;          // 종결 상태
         };
     }
 
     /** 더 이상 상태를 바꿀 수 없는 종결 상태인지 */
     public boolean isFinal() {
         return switch (this) {
-            case APPROVED, REJECTED, CANCELLED -> true;
-            case RECEIVED, REVIEWING -> false;
+            case REJECTED, CANCELLED, EXECUTED -> true;
+            case RECEIVED, REVIEWING, APPROVED -> false;
         };
     }
 }

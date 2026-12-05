@@ -4,8 +4,14 @@
 
 <mapper namespace="io.github.iooe9094.loan.account.mapper.RepaymentScheduleMapper">
 
-    <!-- 스케줄 일괄 저장 (Oracle)
-         여러 행을 SELECT ... UNION ALL로 만들고, 바깥 SELECT에서 시퀀스를 붙인다 -->
+    <sql id="scheduleColumns">
+        schedule_id, account_id, installment_no, due_date,
+        principal_amount, interest_amount, total_amount, remaining_balance,
+        paid_amount, paid_date, status,
+        created_at, created_by, updated_at, updated_by
+    </sql>
+
+    <!-- 스케줄 일괄 저장 (Oracle) -->
     <insert id="insertSchedules">
         INSERT INTO repayment_schedule (
             schedule_id, account_id, installment_no, due_date,
@@ -22,16 +28,44 @@
           ) t
     </insert>
 
-    <!-- 계좌별 스케줄 조회 -->
     <select id="selectSchedulesByAccountId"
             resultType="io.github.iooe9094.loan.account.domain.RepaymentSchedule">
-        SELECT schedule_id, account_id, installment_no, due_date,
-               principal_amount, interest_amount, total_amount, remaining_balance,
-               paid_amount, paid_date, status,
-               created_at, created_by, updated_at, updated_by
+        SELECT <include refid="scheduleColumns"/>
           FROM repayment_schedule
          WHERE account_id = #{accountId}
          ORDER BY installment_no
     </select>
+
+    <!-- ===== Step 14 추가 ===== -->
+
+    <!-- 가장 오래된 미납 회차 -->
+    <select id="selectNextUnpaid"
+            resultType="io.github.iooe9094.loan.account.domain.RepaymentSchedule">
+        SELECT <include refid="scheduleColumns"/>
+          FROM repayment_schedule
+         WHERE account_id = #{accountId}
+           AND status IN ('SCHEDULED', 'OVERDUE')
+         ORDER BY installment_no
+         FETCH FIRST 1 ROWS ONLY
+    </select>
+
+    <select id="countUnpaid" resultType="int">
+        SELECT COUNT(*)
+          FROM repayment_schedule
+         WHERE account_id = #{accountId}
+           AND status IN ('SCHEDULED', 'OVERDUE')
+    </select>
+
+    <!-- 회차 납입: 미납 상태일 때만 변경 -->
+    <update id="markPaid">
+        UPDATE repayment_schedule
+           SET status      = 'PAID',
+               paid_amount = #{paidAmount},
+               paid_date   = #{paidDate},
+               updated_at  = SYSTIMESTAMP,
+               updated_by  = #{updatedBy}
+         WHERE schedule_id = #{scheduleId}
+           AND status IN ('SCHEDULED', 'OVERDUE')
+    </update>
 
 </mapper>

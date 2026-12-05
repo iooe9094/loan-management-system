@@ -30,7 +30,11 @@ public enum ErrorCode {
 
     // ===== 대출 실행 · 계좌 =====
     APPLICATION_NOT_APPROVED(HttpStatus.CONFLICT, "승인된 신청만 실행할 수 있습니다."),
-    ACCOUNT_NOT_FOUND(HttpStatus.NOT_FOUND, "대출 계좌를 찾을 수 없습니다.");
+    ACCOUNT_NOT_FOUND(HttpStatus.NOT_FOUND, "대출 계좌를 찾을 수 없습니다."),
+
+    // ===== 상환 =====
+    ACCOUNT_ALREADY_PAID_OFF(HttpStatus.CONFLICT, "이미 완제된 계좌입니다."),
+    REPAYMENT_AMOUNT_MISMATCH(HttpStatus.BAD_REQUEST, "입금액이 이번 회차 납입액과 일치하지 않습니다.");
 
     private final HttpStatus status;
     private final String message;

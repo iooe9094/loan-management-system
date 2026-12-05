@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.dao.PessimisticLockingFailureException;
 
 import java.util.List;
 
@@ -71,6 +72,14 @@ public class GlobalExceptionHandler {
         log.warn("중복 데이터 저장 시도", e);
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ErrorResponse.of("DUPLICATE_DATA", "이미 존재하는 데이터입니다."));
+    }
+
+    // 409 - 행 잠금 대기 시간 초과 (다른 거래가 같은 데이터를 처리 중, ORA-30006 등)
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleLockFailure(PessimisticLockingFailureException e) {
+        log.warn("행 잠금 획득 실패: {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorResponse.of("LOCK_TIMEOUT", "다른 거래를 처리 중입니다. 잠시 후 다시 시도해 주세요."));
     }
 
     // 500 - 그 외 모든 예외

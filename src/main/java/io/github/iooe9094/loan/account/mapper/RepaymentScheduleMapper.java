@@ -4,14 +4,29 @@ import io.github.iooe9094.loan.account.domain.RepaymentSchedule;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Mapper
 public interface RepaymentScheduleMapper {
 
-    // 스케줄 여러 건 한 번에 저장
     int insertSchedules(@Param("schedules") List<RepaymentSchedule> schedules);
 
-    // 계좌별 스케줄 조회 (회차순)
     List<RepaymentSchedule> selectSchedulesByAccountId(Long accountId);
+
+    // ===== Step 14 추가 =====
+
+    // 가장 오래된 미납 회차 (예정·연체)
+    Optional<RepaymentSchedule> selectNextUnpaid(Long accountId);
+
+    // 미납 회차 수
+    int countUnpaid(Long accountId);
+
+    // 회차 납입 처리
+    int markPaid(@Param("scheduleId") Long scheduleId,
+                 @Param("paidAmount") BigDecimal paidAmount,
+                 @Param("paidDate") LocalDate paidDate,
+                 @Param("updatedBy") String updatedBy);
 }

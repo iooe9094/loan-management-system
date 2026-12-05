@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.iooe9094.loan.repayment.mapper.RepaymentTransactionMapper">
+
+    <insert id="insertTransaction" parameterType="io.github.iooe9094.loan.repayment.domain.RepaymentTransaction">
+        <selectKey keyProperty="transactionId" resultType="long" order="BEFORE">
+            SELECT seq_repayment_transaction.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO repayment_transaction (
+            transaction_id, account_id, schedule_id, transaction_type,
+            amount, principal_amount, interest_amount, overdue_interest_amount,
+            balance_after, transaction_date, created_by
+        ) VALUES (
+            #{transactionId}, #{accountId}, #{scheduleId}, #{transactionType},
+            #{amount}, #{principalAmount}, #{interestAmount}, #{overdueInterestAmount},
+            #{balanceAfter}, #{transactionDate}, #{createdBy}
+        )
+    </insert>
+
+    <!-- 거래 내역 + 납입 회차 번호 (최신순) -->
+    <select id="selectTransactionsByAccountId"
+            resultType="io.github.iooe9094.loan.repayment.domain.RepaymentTransaction">
+        SELECT t.transaction_id, t.account_id, t.schedule_id, t.transaction_type,
+               t.amount, t.principal_amount, t.interest_amount, t.overdue_interest_amount,
+               t.balance_after, t.transaction_date, t.created_at, t.created_by,
+               s.installment_no
+          FROM repayment_transaction t
+          JOIN repayment_schedule    s ON s.schedule_id = t.schedule_id
+         WHERE t.account_id = #{accountId}
+         ORDER BY t.transaction_id DESC
+    </select>
+
+</mapper>

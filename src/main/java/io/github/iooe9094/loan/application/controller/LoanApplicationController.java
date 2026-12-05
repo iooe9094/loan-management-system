@@ -3,6 +3,7 @@ package io.github.iooe9094.loan.application.controller;
 import io.github.iooe9094.loan.application.dto.*;
 import io.github.iooe9094.loan.application.service.LoanApplicationService;
 import io.github.iooe9094.loan.common.dto.PageResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+@Tag(name = "03. 대출 신청·심사", description = "접수 → 심사 → 승인·거절·취소, 상태 이력")
 @RestController
 @RequestMapping("/api/applications")
 @RequiredArgsConstructor

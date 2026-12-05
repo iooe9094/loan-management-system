@@ -13,9 +13,11 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.net.URI;
 
+@Tag(name = "01. 고객", description = "고객 등록·조회(마스킹)·원문 조회·실명번호 검색")
 @RestController
 @RequestMapping("/api/customers")
 @RequiredArgsConstructor

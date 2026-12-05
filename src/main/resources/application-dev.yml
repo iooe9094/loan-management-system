@@ -3,3 +3,12 @@
 logging:
   level:
     io.github.iooe9094.loan: debug
+
+# API 문서 (개발 환경에서만)
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    tags-sorter: alpha              # 태그 이름순 → "01. 고객", "02. 대출 상품" ... 업무 흐름 순서
+    display-request-duration: true  # 응답 시간 표시

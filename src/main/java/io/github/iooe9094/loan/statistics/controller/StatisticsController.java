@@ -7,6 +7,7 @@ import io.github.iooe9094.loan.statistics.dto.MonthlyTrendResponse;
 import io.github.iooe9094.loan.statistics.dto.OverdueStatisticsResponse;
 import io.github.iooe9094.loan.statistics.dto.ProductStatisticsResponse;
 import io.github.iooe9094.loan.statistics.service.StatisticsService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.YearMonth;
 
+@Tag(name = "08. 통계", description = "대시보드·상품별·고객별·월별·연체 현황")
 @RestController
 @RequestMapping("/api/statistics")
 @RequiredArgsConstructor

@@ -5,6 +5,7 @@ import io.github.iooe9094.loan.product.dto.LoanProductCreateRequest;
 import io.github.iooe9094.loan.product.dto.LoanProductResponse;
 import io.github.iooe9094.loan.product.dto.ProductStatusChangeRequest;
 import io.github.iooe9094.loan.product.service.LoanProductService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+@Tag(name = "02. 대출 상품", description = "상품 등록·조회·판매 상태 변경")
 @RestController
 @RequestMapping("/api/products")
 @RequiredArgsConstructor

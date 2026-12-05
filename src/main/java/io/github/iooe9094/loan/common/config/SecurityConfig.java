@@ -21,6 +21,11 @@ import org.springframework.security.web.context.SecurityContextRepository;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    /** API 문서 경로 (운영에서는 springdoc 설정으로 문서 자체가 꺼짐) */
+    private static final String[] API_DOCS_PATHS = {
+            "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**"
+    };
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http
@@ -32,6 +37,7 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(API_DOCS_PATHS).permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
 

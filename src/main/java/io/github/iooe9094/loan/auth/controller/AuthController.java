@@ -18,8 +18,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /** 로그인·내 정보 (로그아웃은 SecurityConfig의 logout 설정이 처리) */
+@Tag(name = "00. 인증", description = "로그인·로그아웃·내 정보")
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor

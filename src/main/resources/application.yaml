@@ -39,3 +39,10 @@ app:
     password: ${ADMIN_PASSWORD:}   # 환경 변수. 없으면 관리자 계정을 만들지 않음
   crypto:
     master-key: ${PII_MASTER_KEY:} # 개인정보 암호화 마스터 키 (Base64, 32바이트). 없으면 서버 시작 실패
+
+# API 문서: 기본(운영)은 끔. 개발 환경에서만 dev 프로필로 켬
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

@@ -6,6 +6,7 @@ import io.github.iooe9094.loan.account.dto.LoanAccountResponse;
 import io.github.iooe9094.loan.account.dto.LoanAccountSearchCondition;
 import io.github.iooe9094.loan.account.service.LoanAccountService;
 import io.github.iooe9094.loan.common.dto.PageResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 
+@Tag(name = "04. 대출 실행·계좌", description = "승인 건 실행(계좌 개설·상환 스케줄 생성), 계좌 조회")
 @RestController
 @RequestMapping("/api/accounts")
 @RequiredArgsConstructor

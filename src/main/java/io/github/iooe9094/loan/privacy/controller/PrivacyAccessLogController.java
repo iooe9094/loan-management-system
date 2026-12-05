@@ -2,6 +2,7 @@ package io.github.iooe9094.loan.privacy.controller;
 
 import io.github.iooe9094.loan.privacy.dto.PrivacyAccessLogResponse;
 import io.github.iooe9094.loan.privacy.service.PrivacyAccessLogService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /** 개인정보 접속기록 조회 (정기 점검용) */
+@Tag(name = "09. 개인정보 접속기록", description = "원문 조회 기록 점검")
 @RestController
 @RequestMapping("/api/privacy/access-logs")
 @RequiredArgsConstructor

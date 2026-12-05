@@ -4,6 +4,7 @@ import io.github.iooe9094.loan.repayment.dto.RepaymentRequest;
 import io.github.iooe9094.loan.repayment.dto.RepaymentResultResponse;
 import io.github.iooe9094.loan.repayment.dto.RepaymentTransactionResponse;
 import io.github.iooe9094.loan.repayment.service.RepaymentService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import io.github.iooe9094.loan.repayment.dto.RepaymentDueResponse;
 
 import java.util.List;
 
+@Tag(name = "05. 상환", description = "회차 상환(연체이자 포함), 납입 예정액, 거래 내역")
 @RestController
 @RequestMapping("/api/accounts/{accountId}/repayments")
 @RequiredArgsConstructor

@@ -34,3 +34,6 @@ build/
 
 ### 로컬 비밀값 (DB 비밀번호, 관리자 비밀번호, 암호화 키) ###
 /config/
+
+### docker compose 비밀값 ###
+.env

@@ -1,0 +1,28 @@
+# 여신관리시스템 개발용 DB (Oracle AI Database 26ai Free)
+#
+# 사용법
+#   1. cp .env.example .env  → 비밀번호 채우기
+#   2. docker compose up -d
+#   3. docker compose logs -f   ("[loan-init] 완료" 와 "DATABASE IS READY TO USE!" 확인)
+#
+# Free 이미지는 미리 만들어진 DB를 쓰기 때문에 setup 스크립트가 실행되지 않음
+# → startup 스크립트(매 시작 시 실행)를 쓰되, loan 계정이 이미 있으면 건너뜀 (멱등)
+# 초기화를 처음부터 다시 하려면: docker compose down -v  (데이터 볼륨까지 삭제)
+
+services:
+  oracle:
+    image: container-registry.oracle.com/database/free:latest
+    ports:
+      - "${DB_PORT:-1521}:1521"
+    environment:
+      ORACLE_PWD: ${ORACLE_PWD:?.env에 ORACLE_PWD가 필요합니다}
+      LOAN_DB_PASSWORD: ${DB_PASSWORD:?.env에 DB_PASSWORD가 필요합니다}
+      TZ: Asia/Seoul
+    volumes:
+      - oracle-data:/opt/oracle/oradata                      # DB 데이터 (컨테이너를 지워도 유지)
+      - ./docker/oracle-init:/opt/oracle/scripts/startup:ro  # 시작할 때마다 실행 (최초 1회만 실제 작업)
+      - ./db:/opt/oracle/scripts/app-db:ro                   # 스키마 SQL (초기화 스크립트가 순서대로 실행)
+    restart: unless-stopped
+
+volumes:
+  oracle-data:

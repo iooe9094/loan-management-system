@@ -9,6 +9,7 @@ import io.github.iooe9094.loan.common.dto.PageResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,8 +33,10 @@ public class LoanAccountController {
     }
 
     // 계좌 목록 조회 (고객별·상태별 + 페이징)
+    // @ParameterObject: 검색 조건 객체를 Swagger 문서에 필드별 쿼리 매개변수로 표시
     @GetMapping
-    public PageResponse<LoanAccountResponse> getAccounts(@Valid @ModelAttribute LoanAccountSearchCondition condition) {
+    public PageResponse<LoanAccountResponse> getAccounts(
+            @Valid @ParameterObject @ModelAttribute LoanAccountSearchCondition condition) {
         return loanAccountService.getAccounts(condition);
     }
 

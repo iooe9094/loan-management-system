@@ -16,4 +16,6 @@ public interface StaffMapper {
     int insertStaff(Staff staff);
 
     int updateLastLoginAt(@Param("staffId") Long staffId);
+
+    int updatePasswordHash(@Param("loginId") String loginId, @Param("passwordHash") String passwordHash);
 }

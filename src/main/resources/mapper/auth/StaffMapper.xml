@@ -43,4 +43,11 @@
          WHERE staff_id = #{staffId}
     </update>
 
+    <!-- 비밀번호 재설정 (관리자 계정 초기화용) -->
+    <update id="updatePasswordHash">
+        UPDATE staff
+           SET password_hash = #{passwordHash}
+         WHERE login_id = #{loginId}
+    </update>
+
 </mapper>

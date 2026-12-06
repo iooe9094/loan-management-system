@@ -1,6 +1,7 @@
 package io.github.iooe9094.loan.product.dto;
 
 import io.github.iooe9094.loan.product.domain.RepaymentMethod;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -49,13 +50,16 @@ public class LoanProductCreateRequest {
     private RepaymentMethod repaymentMethod;
 
     // ===== 필드 간 검증 =====
+    // @Schema(hidden = true): 검증용 메서드라 입력 필드처럼 API 문서에 나오지 않게 숨김 (검증은 그대로 동작)
 
+    @Schema(hidden = true)
     @AssertTrue(message = "최소 대출금액은 최대 대출금액보다 클 수 없습니다.")
     public boolean isAmountRangeValid() {
         if (minAmount == null || maxAmount == null) return true;
         return minAmount.compareTo(maxAmount) <= 0;
     }
 
+    @Schema(hidden = true)
     @AssertTrue(message = "최소 대출기간은 최대 대출기간보다 클 수 없습니다.")
     public boolean isTermRangeValid() {
         if (minTermMonths == null || maxTermMonths == null) return true;

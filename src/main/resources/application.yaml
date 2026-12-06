@@ -8,6 +8,14 @@ spring:
     driver-class-name: oracle.jdbc.OracleDriver
 
 server:
+  # 프록시(개발: Vite 개발 서버, 운영: nginx)를 거친 요청의 실제 접속 IP를 X-Forwarded-For에서 읽음
+  # → 개인정보 접속기록에 직원 PC의 IP가 남음
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      # 이 주소에서 온 요청의 X-Forwarded-For만 신뢰 (기본값은 내부망 전체라 직원 PC가 IP를 위조할 수 있음)
+      # 운영에서는 nginx 등 실제 프록시 서버의 IP만 지정
+      internal-proxies: "127\\.0\\.0\\.1|0:0:0:0:0:0:0:1|::1"
   servlet:
     session:
       timeout: 30m            # 무활동 30분 후 자동 로그아웃 (은행은 보통 10분 내외)

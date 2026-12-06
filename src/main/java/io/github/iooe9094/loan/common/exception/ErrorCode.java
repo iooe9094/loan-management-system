@@ -50,6 +50,7 @@ public enum ErrorCode {
     LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다."),
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
     ACCESS_DENIED(HttpStatus.FORBIDDEN, "접근 권한이 없습니다."),
+    CSRF_TOKEN_INVALID(HttpStatus.FORBIDDEN, "보안 토큰이 없거나 만료되었습니다. 화면을 새로고침해 주세요."),
 
     // 개인정보
     INVALID_RESIDENT_NO(HttpStatus.BAD_REQUEST, "주민등록번호가 올바르지 않습니다."),

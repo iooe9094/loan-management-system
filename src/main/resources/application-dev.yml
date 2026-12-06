@@ -12,3 +12,5 @@ springdoc:
     enabled: true
     tags-sorter: alpha              # 태그 이름순 → "01. 고객", "02. 대출 상품" ... 업무 흐름 순서
     display-request-duration: true  # 응답 시간 표시
+    csrf:
+      enabled: true                 # XSRF-TOKEN 쿠키 값을 X-XSRF-TOKEN 헤더로 자동 첨부

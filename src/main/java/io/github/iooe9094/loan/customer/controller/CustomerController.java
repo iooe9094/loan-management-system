@@ -8,12 +8,13 @@ import io.github.iooe9094.loan.customer.dto.CustomerUpdateRequest;
 import io.github.iooe9094.loan.customer.dto.ResidentNoSearchRequest;
 import io.github.iooe9094.loan.customer.service.CustomerService;
 import io.github.iooe9094.loan.privacy.dto.UnmaskRequest;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.net.URI;
 
@@ -35,8 +36,10 @@ public class CustomerController {
     }
 
     // 고객 목록 조회 (검색 + 페이징)
+    // @ParameterObject: 검색 조건 객체를 Swagger 문서에 필드별 쿼리 매개변수로 표시 (?name=...&page=1)
     @GetMapping
-    public PageResponse<CustomerResponse> getCustomers(@Valid @ModelAttribute CustomerSearchCondition condition) {
+    public PageResponse<CustomerResponse> getCustomers(
+            @Valid @ParameterObject @ModelAttribute CustomerSearchCondition condition) {
         return customerService.getCustomers(condition);
     }
 

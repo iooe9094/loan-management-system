@@ -1,0 +1,14 @@
+# 비밀 값: 이미지에 절대 들어가면 안 됨
+config
+.env
+
+# 빌드 결과·IDE·Git
+target
+.idea
+*.iml
+.git
+
+# 앱 이미지에는 필요 없음 (DB 컨테이너가 직접 마운트해서 씀)
+db
+docker
+HELP.md

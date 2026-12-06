@@ -1,9 +1,16 @@
-# 여신관리시스템 개발용 DB (Oracle AI Database 26ai Free)
+# 여신관리시스템 Docker 구성
 #
-# 사용법
-#   1. cp .env.example .env  → 비밀번호 채우기
+# [개발] DB만 실행 (Spring은 IntelliJ, 화면은 npm run dev)
+#   1. cp .env.example .env  → 값 채우기
 #   2. docker compose up -d
-#   3. docker compose logs -f   ("[loan-init] 완료" 와 "DATABASE IS READY TO USE!" 확인)
+#   3. docker compose logs -f oracle   ("[loan-init] 완료" 와 "DATABASE IS READY TO USE!" 확인)
+#
+# [전체 실행] DB + Spring(app) + 화면(web, nginx)
+#   전제: 프론트엔드 저장소를 이 저장소와 같은 폴더에 받아 둠 (../loan-management-frontend)
+#   docker compose --profile full up -d --build
+#   → http://localhost:8088 (WEB_PORT로 변경 가능)
+#
+# 외부 공개 포트: web(화면), oracle(개발용). app은 외부에 열지 않음 → nginx를 통해서만 접근
 #
 # Free 이미지는 미리 만들어진 DB를 쓰기 때문에 setup 스크립트가 실행되지 않음
 # → startup 스크립트(매 시작 시 실행)를 쓰되, loan 계정이 이미 있으면 건너뜀 (멱등)
@@ -22,7 +29,45 @@ services:
       - oracle-data:/opt/oracle/oradata                      # DB 데이터 (컨테이너를 지워도 유지)
       - ./docker/oracle-init:/opt/oracle/scripts/startup:ro  # 시작할 때마다 실행 (최초 1회만 실제 작업)
       - ./db:/opt/oracle/scripts/app-db:ro                   # 스키마 SQL (초기화 스크립트가 순서대로 실행)
+    networks:
+      - loan-net
     restart: unless-stopped
+
+  app:
+    profiles: ["full"]
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@//oracle:1521/FREEPDB1
+      DB_PASSWORD: ${DB_PASSWORD:?.env에 DB_PASSWORD가 필요합니다}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?.env에 ADMIN_PASSWORD가 필요합니다}
+      PII_MASTER_KEY: ${PII_MASTER_KEY:?.env에 PII_MASTER_KEY가 필요합니다}
+      # nginx(고정 IP 172.28.0.10)가 보낸 X-Forwarded-For만 신뢰 → 접속기록 IP 위조 방지
+      SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES: "172\\.28\\.0\\.10"
+      TZ: Asia/Seoul
+    depends_on:
+      - oracle
+    networks:
+      - loan-net
+    # DB 초기화가 끝나기 전에 시작하면 실패할 수 있음 → 자동 재시작으로 다시 시도
+    restart: unless-stopped
+
+  web:
+    profiles: ["full"]
+    build: ../loan-management-frontend
+    ports:
+      - "${WEB_PORT:-8088}:8080"
+    depends_on:
+      - app
+    networks:
+      loan-net:
+        ipv4_address: 172.28.0.10
+    restart: unless-stopped
+
+networks:
+  loan-net:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
 
 volumes:
   oracle-data:
